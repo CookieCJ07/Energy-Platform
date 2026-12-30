@@ -1,0 +1,5 @@
+streamlit
+pandas
+openpyxl
+numpy<2.6
+tensorflow==2.22.1
