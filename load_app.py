@@ -50,7 +50,7 @@ header[data-testid="stHeader"] {background:transparent}
 [data-testid="stFileUploaderDropzone"] {border:2px dashed #4ea1ff;border-radius:10px;min-height:150px;justify-content:center;flex-direction:column;gap:10px}
 [data-testid="stFileUploaderDropzone"]:before {content:"Drag and drop your CSV or Excel files here";color:#fff;font-weight:700;font-size:1.1rem}
 </style>""")
-html(f"""<div class="nav"><span>⚡ EAP</span><span>INTELLIGENCE BEHIND EVERY WATT.</span></div>
+html(f"""<div class="nav"><span>⚡ EAP</span><span>INTELLIGENCE BEHIND EVERY WATT</span></div>
 <div class="hero"><div class="words"><div class="kicker">SMART · POWER · INSIGHT</div>
 <div class="title">ENERGY<br>ANALYTICS<br>PLATFORM</div>
 <p>Upload your electrical readings. Analyze energy consumption and identify peak behaviour across recorded loads.</p></div>
@@ -116,7 +116,7 @@ def make_pdf(rows, total, eui, area, days):
     text("Energy per load", 13, True)
     table([["Load", "Date", "Time", "Units", "kWh"]] +
           [[r["load"], r["day"], r["hours"], r["qty"], f"{r['kwh']:.3f}"] for r in rows])
-    text("Peak behaviour per load (one logged unit)", 13, True)
+    text("Peak behaviour per load", 13, True)
     table([["Load", "Date", "Peak W", "Peak time", "Min. near peak", "Average W (ON)"]] +
           [[r["load"], r["day"], f"{r['peak']:.0f}", r["at"], f"{r['near']:.1f}",
             f"{r['avg']:.0f}"] for r in rows])
@@ -214,4 +214,4 @@ else:
                 f"- **Highest peak:** {top['load']}, {top['peak']:.0f} W on {top['day']} at {top['at']}")
     st.download_button("⬇ Download PDF report",
                        make_pdf(results, total, eui, area, days),
-                       "energy_audit_report.pdf", "application/pdf")
+                       "Energy_Audit_Report.pdf", "application/pdf")
