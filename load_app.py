@@ -13,7 +13,6 @@ from loads_common import energy_kwh, read_sessions, windows_of
 NAMES = {"ac": "Air Conditioner", "acu": "Air Conditioner",
          "fans": "Fans", "lights": "Lights"}
 ORDER = ["Lights", "Fans", "Air Conditioner"]
-ICONS = {"Lights": "💡", "Fans": "🌀", "Air Conditioner": "❄️"}
 
 
 def img(path):
@@ -121,9 +120,6 @@ def make_pdf(rows, total, eui, area, days):
     table([["Load", "Date", "Peak W", "Peak time", "Min. near peak", "Average W (ON)"]] +
           [[r["load"], r["day"], f"{r['peak']:.0f}", r["at"], f"{r['near']:.1f}",
             f"{r['avg']:.0f}"] for r in rows])
-    text("Notes: energy is computed from logged power at one reading per second. "
-         "Values cover the recorded periods only, not typical daily use. "
-         "Multiple units are estimates based on one logged unit.", 9)
     return bytes(pdf.output())
 
 
@@ -135,10 +131,10 @@ def period(df):
     return f"{a.day} {a:%B %Y}", f"{a:%I:%M %p} to {b:%I:%M %p}"
 
 
-html('<div class="sec">01 · DATA INPUT</div>')
+html('<div class="sec">DATA INPUT</div>')
 area = st.number_input("Room floor area (m²)", min_value=1.0, value=None,
                        step=1.0, placeholder="Type the area, e.g. 63")
-files = st.file_uploader("Load readings, one file per breaker",
+files = st.file_uploader("Load readings",
                          type=["csv", "xlsx"], accept_multiple_files=True)
 
 results = []
@@ -174,7 +170,7 @@ else:
     total = sum(r["kwh"] for r in results)
     days = [d for _, d in sorted({(r["date"], r["day"]) for r in results})]
     eui = f"{total / area:.4f}" if area else "—"
-    html('<div class="sec">02 · ENERGY OVERVIEW</div>')
+    html('<div class="sec">ENERGY OVERVIEW</div>')
     html(f"""<div class="grid">
 <div class="card hot"><div class="lab">TOTAL ENERGY</div><div class="big">{total:.3f} kWh</div></div>
 <div class="card hot"><div class="lab">EUI FOR RECORDED PERIOD</div><div class="big">{eui} kWh/m²</div></div>
@@ -182,7 +178,7 @@ else:
     if len(days) > 1:
         st.caption("The files come from different days, so this total and EUI are not a daily figure.")
 
-    html('<div class="sec">03 · ENERGY ANALYSIS</div>')
+    html('<div class="sec">ENERGY ANALYSIS</div>')
     html('<h3>Energy Per Load</h3>')
     for name, items in groups.items():
         sub = sum(r["kwh"] for r in items)
@@ -192,7 +188,7 @@ else:
             f'{str(r["qty"]) + " units (estimated)" if r["qty"] > 1 else "1 unit"}<br>'
             f'Window agreement {r["agree"]:.0f}%<br>{escape(r["file"])}</div></div>'
             for r in items)
-        html(f'<h4>{ICONS.get(name, "⚡")} {escape(name)} — {sub:.3f} kWh</h4><div class="grid">{cards}</div>')
+        html(f'<h4>{escape(name)} — {sub:.3f} kWh ({sub / total:.1%} of total)</h4><div class="grid">{cards}</div>')
 
     st.markdown("**Total energy by load type**")
     st.bar_chart(pd.DataFrame(results).groupby("load")["kwh"].sum(),
@@ -209,7 +205,7 @@ else:
                 st.line_chart(r["line"], color="#4ea1ff",
                               x_label="Minutes from start", y_label="Watts")
 
-    html('<div class="sec">04 · ENERGY AUDIT REPORT</div>')
+    html('<div class="sec">ENERGY AUDIT REPORT</div>')
     top = max(results, key=lambda r: r["peak"])
     big = max(groups, key=lambda n: sum(r["kwh"] for r in groups[n]))
     st.markdown(f"- **Total energy:** {total:.3f} kWh\n"
